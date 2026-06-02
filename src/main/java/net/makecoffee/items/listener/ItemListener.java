@@ -75,7 +75,6 @@ public final class ItemListener {
                 .map(ItemInstance::data)
                 .map(ItemData::useMessage)
                 .filter(message -> message != UseMessage.EMPTY);
-
     }
 
     private void handleUseMessage(@NotNull ItemStack is, @NotNull ItemEvent itemEvent, @NotNull Player player) {
