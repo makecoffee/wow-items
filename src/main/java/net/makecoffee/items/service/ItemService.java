@@ -15,15 +15,12 @@ import org.jetbrains.annotations.Nullable;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 
 public final class ItemService {
 
     private static final String ITEMS_FILE_NAME = "items.json";
     private final ItemRepository itemRepository;
-    private final Map<ItemData, ItemInstance> cache = new WeakHashMap<>();
 
     public ItemService(ItemRepository itemRepository) {
         this.itemRepository = itemRepository;
@@ -65,13 +62,7 @@ public final class ItemService {
             return null;
         }
 
-        String id = tag.getString(Constants.ITEM_ID_KEY);
-        ItemData data = itemRepository.get(id);
-        if (data == null) {
-            return null;
-        }
-
-        return cache.computeIfAbsent(data, ItemInstance::new);
+        return createInstanceFromId(tag.getString(Constants.ITEM_ID_KEY));
     }
 
     public @Nullable ItemInstance createInstanceFromItemStack(@Nullable ItemStack is) {

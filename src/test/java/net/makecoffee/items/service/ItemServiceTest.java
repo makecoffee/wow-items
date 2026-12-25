@@ -153,6 +153,24 @@ class ItemServiceTest {
     }
 
     @Test
+    void shouldRestoreInstanceFromItemStack() {
+        ItemData data = Constants.GSON.fromJson("""
+                {"id": "x", "material": "bread", "display": {"name": "x"}}""", ItemData.class);
+        ItemInstance instance = new ItemInstance(data);
+        Mockito.when(itemRepository.get("x")).thenReturn(data, (ItemData) null);
+        Assertions.assertEquals(instance,
+                itemService.createInstanceFromItemStack(instance.generate(1)));
+        Assertions.assertNull(itemService.createInstanceFromItemStack(instance.generate(1)));
+    }
+
+    @Test
+    void shouldIgnoreForeignItemStacks() {
+        Assertions.assertNull(itemService.createInstanceFromItemStack(null));
+        Assertions.assertNull(itemService.createInstanceFromItemStack(ItemStack.AIR));
+        Assertions.assertNull(itemService.createInstanceFromItemStack(ItemStack.of(Material.BREAD)));
+    }
+
+    @Test
     void shouldParseMiniMessage() {
         ItemData data = Constants.GSON.fromJson("""
                 {"id": "x", "material": "bread", "display": {"name": "<green>Bread", "description": ["<red>Line"]}}""",
