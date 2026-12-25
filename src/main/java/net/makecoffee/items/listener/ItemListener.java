@@ -49,25 +49,21 @@ public final class ItemListener {
         handleUseMessage(is, event, player);
     }
 
-    private @NotNull Optional<UseCooldown> cooldown(@NotNull ItemStack is) {
-        return Optional.ofNullable(is.get(DataComponents.USE_COOLDOWN))
-                .filter(cooldown -> cooldown.cooldownGroup() != null);
-    }
-
     private boolean hasCooldown(@NotNull ItemStack is, @NotNull Player player) {
-        return cooldown(is)
-                .map(cooldown -> {
-                    assert cooldown.cooldownGroup() != null;
-                    return cooldownManager.has(player, cooldown.cooldownGroup());
-                })
-                .orElse(false);
+        UseCooldown cooldown = is.get(DataComponents.USE_COOLDOWN);
+        return cooldown != null && cooldownManager.has(player, cooldownKey(is, cooldown));
     }
 
     private void applyCooldown(@NotNull ItemStack is, @NotNull Player player) {
-        cooldown(is).ifPresent(cooldown -> {
-            assert cooldown.cooldownGroup() != null;
-            cooldownManager.add(player, cooldown.cooldownGroup(), cooldown.seconds());
-        });
+        UseCooldown cooldown = is.get(DataComponents.USE_COOLDOWN);
+        if (cooldown != null) {
+            cooldownManager.add(player, cooldownKey(is, cooldown), cooldown.seconds());
+        }
+    }
+
+    private static @NotNull String cooldownKey(@NotNull ItemStack is, @NotNull UseCooldown cooldown) {
+        String group = cooldown.cooldownGroup();
+        return group != null ? group : is.material().key().asString();
     }
 
     private @NotNull Optional<UseMessage> useMessage(@NotNull ItemStack is) {
