@@ -2,17 +2,23 @@ package net.makecoffee.items.data;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.minestom.server.component.DataComponentMap;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
-public record ItemDisplayData(Component name, List<Component> description, List<DataComponentEntry> components) {
+@SuppressWarnings("UnstableApiUsage")
+public record ItemDisplayData(Component name, List<Component> description, DataComponentMap components) {
 
     public ItemDisplayData {
         if (description == null) {
             description = List.of();
+        }
+
+        if (components == null) {
+            components = DataComponentMap.EMPTY;
         }
     }
 

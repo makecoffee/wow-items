@@ -1,7 +1,7 @@
 package net.makecoffee.items.service;
 
 import net.kyori.adventure.text.Component;
-import net.makecoffee.items.data.DataComponentEntry;
+import net.makecoffee.items.Constants;
 import net.makecoffee.items.data.ItemData;
 import net.makecoffee.items.data.ItemDisplayData;
 import net.makecoffee.items.data.UseMessage;
@@ -9,7 +9,10 @@ import net.makecoffee.items.instance.ItemInstance;
 import net.makecoffee.items.repository.ItemRepository;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.color.DyeColor;
+import net.minestom.server.component.DataComponent;
+import net.minestom.server.component.DataComponentMap;
 import net.minestom.server.component.DataComponents;
+import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -58,6 +61,31 @@ class ItemServiceTest {
                 .add(Mockito.any(ItemData.class));
     }
 
+    @Test
+    void shouldApplyComponentsFromJson() {
+        ItemStack is = generate("""
+                {"id": "x", "material": "bread", "display": {"name": "x", "components": {
+                  "use_cooldown": {"seconds": 5.0, "cooldown_group": "delicious"},
+                  "enchantments": {"sharpness": 5},
+                  "!food": {}
+                }}}""");
+        Assertions.assertEquals(5, is.amount());
+        Assertions.assertEquals(5.0f, is.get(DataComponents.USE_COOLDOWN).seconds());
+        Assertions.assertEquals(1, is.get(DataComponents.ENCHANTMENTS).enchantments().size());
+        Assertions.assertFalse(is.has(DataComponents.FOOD));
+    }
+
+    @Test
+    void shouldGenerateItemWithoutComponents() {
+        ItemStack is = generate("""
+                {"id": "x", "material": "bread", "display": {"name": "x"}}""");
+        Assertions.assertTrue(is.has(DataComponents.FOOD));
+    }
+
+    private static @NotNull ItemStack generate(String json) {
+        return new ItemInstance(Constants.GSON.fromJson(json, ItemData.class)).generate(5);
+    }
+
     @ParameterizedTest
     @MethodSource("provideIds")
     void createInstanceFromId_returnsExpected(String id, @Nullable ItemData data) {
@@ -76,7 +104,7 @@ class ItemServiceTest {
                 new ItemDisplayDataBuilder()
                         .name(Component.text("Rock"))
                         .description(Component.text("Line1"), Component.text("Line2"))
-                        .component(new DataComponentEntry(DataComponents.DAMAGE, 10))
+                        .component(DataComponents.DAMAGE, 10)
                         .build(),
                 10,
                 UseMessage.empty()
@@ -88,7 +116,7 @@ class ItemServiceTest {
                 new ItemDisplayDataBuilder()
                         .name(Component.text("Beautiful rock"))
                         .description(Component.text("Line1"))
-                        .component(new DataComponentEntry(DataComponents.DYED_COLOR, DyeColor.LIME))
+                        .component(DataComponents.DYED_COLOR, DyeColor.LIME)
                         .build(),
                 0,
                 UseMessage.empty()
@@ -104,7 +132,7 @@ class ItemServiceTest {
     static class ItemDisplayDataBuilder {
         private Component name = Component.empty();
         private List<Component> description = new ArrayList<>();
-        private final List<DataComponentEntry> components = new ArrayList<>();
+        private final DataComponentMap.PatchBuilder components = DataComponentMap.patchBuilder();
 
         ItemDisplayDataBuilder name(Component name) {
             this.name = name;
@@ -116,13 +144,13 @@ class ItemServiceTest {
             return this;
         }
 
-        ItemDisplayDataBuilder component(DataComponentEntry entry) {
-            components.add(entry);
+        <T> ItemDisplayDataBuilder component(DataComponent<T> component, T value) {
+            components.set(component, value);
             return this;
         }
 
         ItemDisplayData build() {
-            return new ItemDisplayData(name, description, components);
+            return new ItemDisplayData(name, description, components.build());
         }
     }
 }
