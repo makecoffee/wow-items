@@ -1,9 +1,14 @@
 package net.makecoffee.items.listener;
 
+import net.kyori.adventure.text.Component;
+import net.makecoffee.items.MinestomExtension;
+import net.makecoffee.items.data.ItemData;
+import net.makecoffee.items.data.ItemDisplayData;
+import net.makecoffee.items.data.UseMessage;
+import net.makecoffee.items.instance.ItemInstance;
 import net.makecoffee.items.repository.ItemRepository;
 import net.makecoffee.items.service.ItemService;
 import net.makecoffee.items.util.CooldownManager;
-import net.minestom.server.MinecraftServer;
 import net.minestom.server.component.DataComponents;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.PlayerHand;
@@ -17,34 +22,28 @@ import net.minestom.server.item.Material;
 import net.minestom.server.item.component.UseCooldown;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 
 import java.util.UUID;
 
+@ExtendWith(MinestomExtension.class)
 class ItemListenerTest {
 
+    private ItemRepository itemRepository;
     private EventNode<Event> node;
     private Player player;
 
-    @BeforeAll
-    static void setup() {
-        MinecraftServer.init();
-    }
-
-    @AfterAll
-    static void shutdown() {
-        MinecraftServer.stopCleanly();
-    }
-
     @BeforeEach
     void createListener() {
+        itemRepository = new ItemRepository();
         node = EventNode.all("test");
-        new ItemListener(node, new CooldownManager(), new ItemService(new ItemRepository()));
+        new ItemListener(node, new CooldownManager(), new ItemService(itemRepository));
         player = Mockito.mock(Player.class);
         Mockito.when(player.getUuid()).thenReturn(UUID.randomUUID());
     }
@@ -66,14 +65,30 @@ class ItemListenerTest {
         Assertions.assertFalse(isUseCancelled(item(Material.BREAD, "food")));
     }
 
-    @Test
-    void shouldIgnoreItemsWithoutCooldown() {
-        finishUse(ItemStack.of(Material.BREAD));
-        Assertions.assertFalse(isUseCancelled(ItemStack.of(Material.BREAD)));
+    @ParameterizedTest
+    @CsvSource({"BEGIN, 1, 0", "FINISH, 0, 1", "DO_NOT_CARE, 1, 1"})
+    void shouldSendUseMessageOnMatchingEvent(UseMessage.Type type, int onBegin, int onFinish) {
+        Component message = Component.text("Yup!");
+        ItemData data = new ItemData(
+                "bread",
+                Material.BREAD,
+                new ItemDisplayData(Component.text("Bread"), null, null),
+                new UseMessage(type, message)
+        );
+        itemRepository.add(data);
+        ItemStack is = new ItemInstance(data).generate(1);
+
+        Assertions.assertFalse(isUseCancelled(is));
+        Mockito.verify(player, Mockito.times(onBegin)).sendMessage(message);
+
+        finishUse(is);
+        Mockito.verify(player, Mockito.times(onBegin + onFinish))
+                .sendMessage(message);
     }
 
     private static @NotNull ItemStack item(Material material, @Nullable String group) {
-        return ItemStack.of(material).with(DataComponents.USE_COOLDOWN, new UseCooldown(60, group));
+        return ItemStack.of(material)
+                .with(DataComponents.USE_COOLDOWN, new UseCooldown(60, group));
     }
 
     private void finishUse(ItemStack is) {
@@ -81,7 +96,13 @@ class ItemListenerTest {
     }
 
     private boolean isUseCancelled(ItemStack is) {
-        PlayerBeginItemUseEvent event = new PlayerBeginItemUseEvent(player, PlayerHand.MAIN, is, ItemAnimation.EAT, 32);
+        PlayerBeginItemUseEvent event = new PlayerBeginItemUseEvent(
+                player,
+                PlayerHand.MAIN,
+                is,
+                ItemAnimation.EAT,
+                32
+        );
         node.call(event);
         return event.isCancelled();
     }

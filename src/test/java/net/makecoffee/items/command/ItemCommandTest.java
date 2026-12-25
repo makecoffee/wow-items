@@ -1,41 +1,31 @@
 package net.makecoffee.items.command;
 
 import net.kyori.adventure.text.Component;
+import net.makecoffee.items.MinestomExtension;
 import net.makecoffee.items.data.ItemData;
 import net.makecoffee.items.data.ItemDisplayData;
 import net.makecoffee.items.repository.ItemRepository;
 import net.makecoffee.items.service.ItemService;
 import net.makecoffee.items.util.Messages;
-import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.CommandManager;
 import net.minestom.server.entity.Player;
 import net.minestom.server.inventory.PlayerInventory;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 
+@ExtendWith(MinestomExtension.class)
 class ItemCommandTest {
 
     private CommandManager commandManager;
     private Player player;
     private PlayerInventory inventory;
-
-    @BeforeAll
-    static void setup() {
-        MinecraftServer.init();
-    }
-
-    @AfterAll
-    static void shutdown() {
-        MinecraftServer.stopCleanly();
-    }
 
     @BeforeEach
     void registerCommand() {

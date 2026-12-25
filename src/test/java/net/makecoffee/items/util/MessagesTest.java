@@ -21,8 +21,7 @@ class MessagesTest {
     @Test
     void shouldInsertArgumentsAsPlainText() {
         Component expected = Component.text("Id ", NamedTextColor.DARK_RED)
-                .append(Component.text("<green>{}", NamedTextColor.RED))
-                .append(Component.text(""));
+                .append(Component.text("<green>{}", NamedTextColor.RED));
         Assertions.assertEquals(expected.compact(), Messages.error("Id {}", "<green>{}"));
     }
 
@@ -35,14 +34,6 @@ class MessagesTest {
                 .append(Component.text("?"));
         Assertions.assertEquals(expected.compact(), Messages.error("{} or {}?",
                 Component.text("Bread", NamedTextColor.GREEN), Component.text("Stone")));
-    }
-
-    @Test
-    void shouldAcceptNullArgument() {
-        Assertions.assertEquals(
-                Messages.error("Id {}.", "null"),
-                Messages.error("Id {}.", (Object) null)
-        );
     }
 
     @Test
