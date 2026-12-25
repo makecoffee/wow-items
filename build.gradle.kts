@@ -15,11 +15,11 @@ dependencies {
     compileOnly("org.jetbrains:annotations:26.1.0")
     implementation("net.minestom:minestom:2026.06.02-26.1.2")
 
-    val logbackVersion = "1.5.25"
+    val logbackVersion = "1.6.6"
     implementation("ch.qos.logback:logback-core:$logbackVersion")
     implementation("ch.qos.logback:logback-classic:$logbackVersion")
 
-    implementation("com.google.guava:guava:33.5.0-jre")
+    implementation("com.google.guava:guava:33.8.0-jre")
     implementation("net.kyori:adventure-text-minimessage:4.26.1")
 
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
