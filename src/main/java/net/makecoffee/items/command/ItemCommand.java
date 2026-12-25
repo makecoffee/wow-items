@@ -15,7 +15,7 @@ import net.minestom.server.command.builder.arguments.ArgumentType;
 import net.minestom.server.command.builder.condition.Conditions;
 import net.minestom.server.command.builder.suggestion.SuggestionEntry;
 import net.minestom.server.entity.Player;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 public final class ItemCommand extends Command {
 
@@ -47,7 +47,7 @@ public final class ItemCommand extends Command {
         addSyntax(this::give, idArgument, amountArgument);
     }
 
-    public void give(CommandSender sender, @NonNull CommandContext context) {
+    public void give(CommandSender sender, @NotNull CommandContext context) {
         if (!context.has(idArgument)) {
             return;
         }

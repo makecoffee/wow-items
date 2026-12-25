@@ -5,7 +5,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.minestom.server.component.DataComponentMap;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
-import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,7 +28,7 @@ public record ItemDisplayData(Component name, List<Component> description, DataC
         return applyDecoration(name);
     }
 
-    public @NonNull @Unmodifiable List<Component> formattedDescription() {
+    public @NotNull @Unmodifiable List<Component> formattedDescription() {
         return description.stream()
                 .map(this::applyDecoration)
                 .toList();
