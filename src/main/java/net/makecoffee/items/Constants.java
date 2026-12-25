@@ -46,7 +46,8 @@ public final class Constants {
         return (json, _, _) -> codec
                 .decode(new RegistryTranscoder<>(
                                 Transcoder.JSON,
-                                MinecraftServer.process()),
+                                MinecraftServer.process()
+                        ),
                         json
                 )
                 .orElseThrow();
