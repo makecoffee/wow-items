@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -80,6 +81,19 @@ class ItemServiceTest {
         ItemStack is = generate("""
                 {"id": "x", "material": "bread", "display": {"name": "x"}}""");
         Assertions.assertTrue(is.has(DataComponents.FOOD));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            """
+            {"id": "broken", "material": "nope", "display": {"name": "x"}}""",
+            """
+            {"id": "broken", "display": {"name": "x"}}"""
+    })
+    void shouldRejectUnknownOrMissingMaterial(String json) {
+        RuntimeException ex = Assertions.assertThrows(RuntimeException.class, () -> generate(json));
+        Throwable cause = ex.getCause() == null ? ex : ex.getCause();
+        Assertions.assertEquals("Unknown or missing material in item: broken", cause.getMessage());
     }
 
     private static @NotNull ItemStack generate(String json) {

@@ -6,31 +6,24 @@ import com.google.gson.JsonDeserializer;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.makecoffee.items.adapter.*;
+import net.makecoffee.items.adapter.ComponentAdapter;
 import net.minestom.server.MinecraftServer;
+import net.minestom.server.codec.Codec;
 import net.minestom.server.codec.Transcoder;
 import net.minestom.server.component.DataComponent;
 import net.minestom.server.component.DataComponentMap;
 import net.minestom.server.item.Material;
 import net.minestom.server.registry.RegistryTranscoder;
 import net.minestom.server.tag.Tag;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 public final class Constants {
 
     @SuppressWarnings("UnstableApiUsage")
     public static final Gson GSON = new GsonBuilder()
-            .registerTypeAdapter(Material.class, MaterialAdapter.INSTANCE)
-            .registerTypeAdapter(
-                    DataComponentMap.class,
-                    (JsonDeserializer<DataComponentMap>) (json, _, _) ->
-                            DataComponent.PATCH_CODEC
-                                    .decode(new RegistryTranscoder<>(
-                                                    Transcoder.JSON,
-                                                    MinecraftServer.process()),
-                                            json
-                                    )
-                                    .orElseThrow())
+            .registerTypeAdapter(Material.class, fromCodec(Material.CODEC))
+            .registerTypeAdapter(DataComponentMap.class, fromCodec(DataComponent.PATCH_CODEC))
             .registerTypeAdapter(Component.class, ComponentAdapter.INSTANCE)
             .setPrettyPrinting()
             .create();
@@ -42,5 +35,15 @@ public final class Constants {
     public static final Tag<BinaryTag> ITEM_TAG = Tag.NBT("wow-item-tag");
 
     private Constants() {
+    }
+
+    private static <T> @NotNull JsonDeserializer<T> fromCodec(Codec<T> codec) {
+        return (json, _, _) -> codec
+                .decode(new RegistryTranscoder<>(
+                                Transcoder.JSON,
+                                MinecraftServer.process()),
+                        json
+                )
+                .orElseThrow();
     }
 }
