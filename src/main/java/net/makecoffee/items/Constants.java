@@ -6,6 +6,7 @@ import com.google.gson.JsonDeserializer;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.makecoffee.items.data.UseMessage;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.codec.Codec;
 import net.minestom.server.codec.Transcoder;
@@ -27,6 +28,9 @@ public final class Constants {
             .registerTypeAdapter(Material.class, fromCodec(Material.CODEC))
             .registerTypeAdapter(DataComponentMap.class, fromCodec(DataComponent.PATCH_CODEC))
             .registerTypeAdapter(Component.class, fromCodec(MM_CODEC))
+            .registerTypeAdapter(UseMessage.Type.class, fromCodec(
+                    Codec.Enum(UseMessage.Type.class))
+            )
             .setPrettyPrinting()
             .create();
 

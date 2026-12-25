@@ -15,7 +15,6 @@ public record ItemInstance(ItemData data) {
         return ItemStack.of(data.material(), amount, display.components())
                 .withCustomName(display.formattedName())
                 .withLore(display.formattedDescription())
-                .withMaxStackSize(data.maxStackSize())
                 .withoutExtraTooltip()
                 .withTag(Constants.ITEM_TAG, CompoundBinaryTag.builder()
                         .putString(Constants.ITEM_ID_KEY, data.id())

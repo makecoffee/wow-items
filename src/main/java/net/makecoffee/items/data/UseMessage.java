@@ -7,6 +7,7 @@ import net.minestom.server.event.item.PlayerFinishItemUseEvent;
 import net.minestom.server.event.trait.ItemEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Objects;
 import java.util.Set;
 
 public record UseMessage(Type type, Component message) {
@@ -18,6 +19,8 @@ public record UseMessage(Type type, Component message) {
     }
 
     public UseMessage {
+        Objects.requireNonNull(message, "Missing message in use_message");
+
         if (type == null) {
             type = Type.DO_NOT_CARE;
         }

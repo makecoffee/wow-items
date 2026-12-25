@@ -1,21 +1,18 @@
 package net.makecoffee.items.data;
 
 import com.google.gson.annotations.SerializedName;
-import net.makecoffee.items.Constants;
 import net.minestom.server.item.Material;
 
 import java.util.Objects;
 
-public record ItemData(String id, Material material, ItemDisplayData display, int maxStackSize,
+public record ItemData(String id, Material material, ItemDisplayData display,
                        @SerializedName("use_message") UseMessage useMessage) {
 
     public ItemData {
+        Objects.requireNonNull(id, "Missing item id");
         // 'cause Material.CODEC decodes unknown materials to null
         Objects.requireNonNull(material, () -> "Unknown or missing material in item: " + id);
-
-        if (maxStackSize == 0) {
-            maxStackSize = Constants.ITEM_MAX_STACK_SIZE;
-        }
+        Objects.requireNonNull(display, () -> "Missing display in item: " + id);
 
         if (useMessage == null) {
             useMessage = UseMessage.empty();

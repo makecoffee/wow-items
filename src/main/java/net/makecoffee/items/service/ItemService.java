@@ -1,7 +1,7 @@
 package net.makecoffee.items.service;
 
-import com.google.common.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.makecoffee.items.Constants;
@@ -14,15 +14,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.reflect.Type;
-import java.util.List;
+import java.io.Reader;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
 
 public final class ItemService {
 
-    private static final Type TYPE = new TypeToken<List<ItemData>>(){}.getType();
     private static final String ITEMS_FILE_NAME = "items.json";
     private final ItemRepository itemRepository;
     private final Map<ItemData, ItemInstance> cache = new WeakHashMap<>();
@@ -35,15 +33,20 @@ public final class ItemService {
         InputStream is = getItemsInputStream();
         assert is != null;
         try (InputStreamReader isr = new InputStreamReader(is)) {
-            JsonReader reader = new JsonReader(isr);
-            List<ItemData> items = Constants.GSON.fromJson(reader, TYPE);
-            for (ItemData data : items) {
-                itemRepository.add(data);
-            }
-
+            load(isr);
             Constants.LOGGER.info("Loaded {} items", itemRepository.all().size());
         } catch (Exception ex) {
             Constants.LOGGER.error("Failed to load {}", ITEMS_FILE_NAME, ex);
+        }
+    }
+
+    void load(@NotNull Reader reader) {
+        for (JsonElement element : JsonParser.parseReader(reader).getAsJsonArray()) {
+            try {
+                itemRepository.add(Constants.GSON.fromJson(element, ItemData.class));
+            } catch (RuntimeException ex) {
+                Constants.LOGGER.error("Skipping invalid item {}", element, ex);
+            }
         }
     }
 

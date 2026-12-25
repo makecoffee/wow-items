@@ -8,11 +8,14 @@ import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
+import java.util.Objects;
 
 @SuppressWarnings("UnstableApiUsage")
 public record ItemDisplayData(Component name, List<Component> description, DataComponentMap components) {
 
     public ItemDisplayData {
+        Objects.requireNonNull(name, "Missing display name");
+
         if (description == null) {
             description = List.of();
         }

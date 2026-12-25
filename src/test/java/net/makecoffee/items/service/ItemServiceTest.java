@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
@@ -31,6 +32,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -97,6 +99,59 @@ class ItemServiceTest {
         Assertions.assertEquals("Unknown or missing material in item: broken", cause.getMessage());
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
+            {"material": "bread", "display": {"name": "x"}} | Missing item id
+            {"id": "broken", "material": "bread"} | Missing display in item: broken
+            {"id": "broken", "material": "bread", "display": {}} | Missing display name
+            {"id": "broken", "material": "bread", "display": {"name": "x"}, "use_message": {}} | Missing message in use_message
+            """)
+    void shouldRejectMissingFields(String json, String expected) {
+        RuntimeException ex = Assertions.assertThrows(RuntimeException.class, () -> generate(json));
+        Throwable cause = ex.getCause() == null ? ex : ex.getCause();
+        Assertions.assertEquals(expected, cause.getMessage());
+    }
+
+    @Test
+    void shouldParseUseMessageTypeIgnoringCaseAndRejectUnknown() {
+        String json = """
+                {"type": "%s", "message": "x"}""";
+        Assertions.assertEquals(UseMessage.Type.FINISH,
+                Constants.GSON.fromJson(json.formatted("FINISH"), UseMessage.class).type());
+        Assertions.assertEquals(UseMessage.Type.FINISH,
+                Constants.GSON.fromJson(json.formatted("finish"), UseMessage.class).type());
+        Assertions.assertEquals(UseMessage.Type.DO_NOT_CARE,
+                Constants.GSON.fromJson("{\"message\": \"x\"}", UseMessage.class).type());
+        Assertions.assertThrows(RuntimeException.class,
+                () -> Constants.GSON.fromJson(json.formatted("finsh"), UseMessage.class));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', textBlock = """
+            bread | {} | 64
+            netherite_sword | {} | 1
+            bread | {"max_stack_size": 16} | 16
+            """)
+    void shouldUseMaterialStackSizeUnlessOverridden(String material, String components, int expected) {
+        ItemStack is = generate("""
+                {"id": "x", "material": "%s", "display": {"name": "x", "components": %s}}"""
+                .formatted(material, components));
+        Assertions.assertEquals(expected, is.maxStackSize());
+    }
+
+    @Test
+    void shouldSkipOnlyInvalidItems() {
+        itemService.load(new StringReader("""
+                [
+                  {"id": "first", "material": "bread", "display": {"name": "x"}},
+                  {"id": "broken", "material": "nope", "display": {"name": "x"}},
+                  {"id": "last", "material": "stone", "display": {"name": "x"}}
+                ]"""));
+        Mockito.verify(itemRepository).add(Mockito.argThat(data -> data.id().equals("first")));
+        Mockito.verify(itemRepository).add(Mockito.argThat(data -> data.id().equals("last")));
+        Mockito.verifyNoMoreInteractions(itemRepository);
+    }
+
     @Test
     void shouldParseMiniMessage() {
         ItemData data = Constants.GSON.fromJson("""
@@ -130,7 +185,6 @@ class ItemServiceTest {
                         .description(Component.text("Line1"), Component.text("Line2"))
                         .component(DataComponents.DAMAGE, 10)
                         .build(),
-                10,
                 UseMessage.empty()
         );
 
@@ -142,7 +196,6 @@ class ItemServiceTest {
                         .description(Component.text("Line1"))
                         .component(DataComponents.DYED_COLOR, DyeColor.LIME)
                         .build(),
-                0,
                 UseMessage.empty()
         );
 
