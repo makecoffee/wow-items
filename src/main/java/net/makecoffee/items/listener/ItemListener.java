@@ -1,6 +1,5 @@
 package net.makecoffee.items.listener;
 
-import net.makecoffee.items.data.ItemData;
 import net.makecoffee.items.data.UseMessage;
 import net.makecoffee.items.instance.ItemInstance;
 import net.makecoffee.items.service.ItemService;
@@ -15,8 +14,6 @@ import net.minestom.server.event.trait.ItemEvent;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.component.UseCooldown;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Optional;
 
 public final class ItemListener {
 
@@ -66,14 +63,15 @@ public final class ItemListener {
         return group != null ? group : is.material().key().asString();
     }
 
-    private @NotNull Optional<UseMessage> useMessage(@NotNull ItemStack is) {
-        return Optional.ofNullable(itemService.createInstanceFromItemStack(is))
-                .map(ItemInstance::data)
-                .map(ItemData::useMessage)
-                .filter(message -> message != UseMessage.EMPTY);
-    }
+    private void handleUseMessage(@NotNull ItemStack is, @NotNull ItemEvent event, @NotNull Player player) {
+        ItemInstance instance = itemService.createInstanceFromItemStack(is);
+        if (instance == null) {
+            return;
+        }
 
-    private void handleUseMessage(@NotNull ItemStack is, @NotNull ItemEvent itemEvent, @NotNull Player player) {
-        useMessage(is).ifPresent(useMessage -> useMessage.handle(itemEvent, player));
+        UseMessage useMessage = instance.data().useMessage();
+        if (useMessage != UseMessage.EMPTY) {
+            useMessage.handle(event, player);
+        }
     }
 }
