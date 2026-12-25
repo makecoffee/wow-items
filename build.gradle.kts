@@ -13,7 +13,7 @@ repositories {
 
 dependencies {
     compileOnly("org.jetbrains:annotations:26.1.0")
-    implementation("net.minestom:minestom:2026.06.02-26.1.2")
+    implementation("net.minestom:minestom:2026.12.17a-26.4.1")
 
     val logbackVersion = "1.6.6"
     implementation("ch.qos.logback:logback-core:$logbackVersion")
