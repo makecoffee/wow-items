@@ -6,7 +6,6 @@ import com.google.gson.JsonDeserializer;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.makecoffee.items.adapter.ComponentAdapter;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.codec.Codec;
 import net.minestom.server.codec.Transcoder;
@@ -20,15 +19,17 @@ import org.slf4j.Logger;
 
 public final class Constants {
 
+    public static final MiniMessage MM = MiniMessage.miniMessage();
+    private static final Codec<Component> MM_CODEC = Codec.STRING.transform(MM::deserialize, MM::serialize);
+
     @SuppressWarnings("UnstableApiUsage")
     public static final Gson GSON = new GsonBuilder()
             .registerTypeAdapter(Material.class, fromCodec(Material.CODEC))
             .registerTypeAdapter(DataComponentMap.class, fromCodec(DataComponent.PATCH_CODEC))
-            .registerTypeAdapter(Component.class, ComponentAdapter.INSTANCE)
+            .registerTypeAdapter(Component.class, fromCodec(MM_CODEC))
             .setPrettyPrinting()
             .create();
 
-    public static final MiniMessage MM = MiniMessage.miniMessage();
     public static final Logger LOGGER = MinecraftServer.LOGGER;
     public static final int ITEM_MAX_STACK_SIZE = 64;
     public static final String ITEM_ID_KEY = "id";

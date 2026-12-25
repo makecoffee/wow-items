@@ -1,6 +1,7 @@
 package net.makecoffee.items.service;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.makecoffee.items.Constants;
 import net.makecoffee.items.data.ItemData;
 import net.makecoffee.items.data.ItemDisplayData;
@@ -94,6 +95,15 @@ class ItemServiceTest {
         RuntimeException ex = Assertions.assertThrows(RuntimeException.class, () -> generate(json));
         Throwable cause = ex.getCause() == null ? ex : ex.getCause();
         Assertions.assertEquals("Unknown or missing material in item: broken", cause.getMessage());
+    }
+
+    @Test
+    void shouldParseMiniMessage() {
+        ItemData data = Constants.GSON.fromJson("""
+                {"id": "x", "material": "bread", "display": {"name": "<green>Bread", "description": ["<red>Line"]}}""",
+                ItemData.class);
+        Assertions.assertEquals(Component.text("Bread", NamedTextColor.GREEN), data.display().name());
+        Assertions.assertEquals(List.of(Component.text("Line", NamedTextColor.RED)), data.display().description());
     }
 
     private static @NotNull ItemStack generate(String json) {
