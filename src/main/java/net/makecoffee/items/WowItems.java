@@ -23,8 +23,8 @@ public final class WowItems {
     private static final Block DEFAULT_BLOCK = Block.STONE;
     private static final Pos DEFAULT_SPAWN_POS = new Pos(0, 42, 0);
 
-    private static GlobalEventHandler globalEventHandler;
     private final CooldownManager cooldownManager = new CooldownManager();
+    private GlobalEventHandler globalEventHandler;
 
     private InstanceContainer instanceContainer;
     private ItemRepository itemRepository;
